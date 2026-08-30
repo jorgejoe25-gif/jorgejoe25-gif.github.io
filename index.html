@@ -17,18 +17,18 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 20px 16px;
+    padding: 24px 16px;
   }
 
   .container {
     width: 100%;
-    max-width: 1100px;
+    max-width: 1000px;
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
 
-  /* Top Header Controls */
+  /* Header Controls */
   .header-bar {
     display: flex;
     align-items: center;
@@ -46,9 +46,8 @@
     align-items: center;
     gap: 8px;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 700;
     color: #efeff1;
-    user-select: none;
   }
 
   .controls {
@@ -65,7 +64,7 @@
     color: #efeff1;
     font-family: inherit;
     font-size: 13px;
-    padding: 7px 12px;
+    padding: 8px 12px;
     outline: none;
     transition: border-color 0.15s ease;
   }
@@ -74,7 +73,7 @@
     border-color: #9146ff;
   }
 
-  .channel-input { width: 170px; }
+  .channel-input { width: 180px; }
   .parent-input { width: 140px; }
 
   .btn {
@@ -82,7 +81,7 @@
     color: #fff;
     border: none;
     border-radius: 6px;
-    padding: 7px 14px;
+    padding: 8px 16px;
     font-family: inherit;
     font-size: 13px;
     font-weight: 600;
@@ -94,8 +93,8 @@
   .btn:hover { background: #772ce8; }
   .btn:active { transform: scale(0.98); }
 
-  /* Settings row */
-  .options-row {
+  /* Parent Domain Row */
+  .settings-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -106,34 +105,21 @@
     gap: 8px;
   }
 
-  .option-group {
+  .settings-group {
     display: flex;
     align-items: center;
     gap: 8px;
   }
 
-  .checkbox-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    user-select: none;
-  }
-
-  .checkbox-label input {
-    accent-color: #9146ff;
-    cursor: pointer;
-  }
-
-  /* Player Area */
+  /* Video Player Container */
   .player-box {
     width: 100%;
-    min-height: 300px;
+    min-height: 360px;
     background: #000;
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid #272730;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    box-shadow: 0 6px 30px rgba(0,0,0,0.6);
     position: relative;
   }
 
@@ -143,7 +129,6 @@
     padding-top: 56.25%; /* 16:9 Aspect Ratio */
   }
 
-  .aspect-ratio-box > div,
   .aspect-ratio-box iframe {
     position: absolute;
     top: 0;
@@ -158,11 +143,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: 10px 14px;
     background: #18181b;
     border: 1px solid #272730;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 13px;
     color: #adadb8;
     flex-wrap: wrap;
     gap: 8px;
@@ -178,29 +163,28 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #53535f;
-  }
-
-  .dot.live {
     background: #eb0400;
     box-shadow: 0 0 6px rgba(235, 4, 0, 0.6);
+    animation: pulse 2s infinite;
   }
 
-  .quality-badge {
-    background: #272730;
-    padding: 2px 8px;
-    border-radius: 4px;
-    color: #10b981;
-    font-weight: 600;
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
   }
 
-  .alert {
-    background: rgba(245, 158, 11, 0.1);
-    border: 1px solid rgba(245, 158, 11, 0.3);
-    color: #fbbf24;
-    padding: 8px 12px;
-    border-radius: 6px;
+  .hint {
     font-size: 12px;
+    color: #848494;
+  }
+
+  .file-alert {
+    background: rgba(235, 4, 0, 0.1);
+    border: 1px solid rgba(235, 4, 0, 0.3);
+    color: #ff7575;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
     display: none;
   }
 
@@ -214,9 +198,9 @@
 <body>
 
 <div class="container">
-  <!-- Localhost Warning if opened as a raw local file -->
-  <div class="alert" id="fileAlert">
-    ⚠️ <strong>Notice:</strong> You opened this directly as a local file (<code>file://</code>). Twitch embeds require a web server to count views. Run this page through <strong>localhost</strong> (e.g. VS Code Live Server or <code>npx serve</code>).
+  <!-- Alert if opened via file:// instead of http:// -->
+  <div class="file-alert" id="fileAlert">
+    ⚠️ <strong>Twitch Restriction:</strong> You opened this directly as a local file (<code>file://</code>). Twitch requires a web server to embed and count views. Run this with <strong>Live Server</strong> in VS Code, or via <code>http://localhost</code>.
   </div>
 
   <!-- Header -->
@@ -235,154 +219,72 @@
     </div>
   </div>
 
-  <!-- Options -->
-  <div class="options-row">
-    <div class="option-group">
-      <label class="checkbox-label">
-        <input type="checkbox" id="lowQualityCheckbox" checked>
-        <span>Bandwidth Saver (160p / Lowest)</span>
-      </label>
-    </div>
-
-    <div class="option-group">
+  <!-- Settings Row -->
+  <div class="settings-row">
+    <div class="settings-group">
       <span>Parent Domain:</span>
       <input type="text" class="parent-input" id="parentInput" spellcheck="false">
     </div>
+    <div class="hint">Autoplay starts muted to comply with browser policies (click video to unmute)</div>
   </div>
 
-  <!-- Video Player Box -->
+  <!-- Video Box -->
   <div class="player-box">
-    <div class="aspect-ratio-box" id="playerTarget"></div>
+    <div class="aspect-ratio-box" id="playerContainer">
+      <iframe id="twitchFrame" src="about:blank" allowfullscreen allow="autoplay; fullscreen"></iframe>
+    </div>
   </div>
 
   <!-- Status Bar -->
   <div class="status-bar">
     <div class="status-left">
-      <div class="dot" id="statusDot"></div>
-      <div>Watching: <strong id="streamName" style="color: #efeff1;">—</strong></div>
+      <div class="dot"></div>
+      <div>Watching: <strong id="displayChannel" style="color: #efeff1;">—</strong></div>
     </div>
-    <div id="statusText">Ready</div>
-    <div class="quality-badge" id="qualityDisplay">Auto</div>
+    <div>Live Stream Connected</div>
   </div>
 </div>
 
-<!-- Official Twitch JS SDK -->
-<script src="https://player.twitch.tv/js/embed/v1.js"></script>
 <script>
   const channelInput = document.getElementById('channelInput');
   const parentInput = document.getElementById('parentInput');
   const watchBtn = document.getElementById('watchBtn');
-  const lowQualityCheckbox = document.getElementById('lowQualityCheckbox');
-  const playerTarget = document.getElementById('playerTarget');
-  const streamName = document.getElementById('streamName');
-  const statusDot = document.getElementById('statusDot');
-  const statusText = document.getElementById('statusText');
-  const qualityDisplay = document.getElementById('qualityDisplay');
+  const displayChannel = document.getElementById('displayChannel');
+  const twitchFrame = document.getElementById('twitchFrame');
   const fileAlert = document.getElementById('fileAlert');
 
-  let twitchPlayer = null;
-  let qualityInterval = null;
-
-  // 1. Detect environment and host domain
-  function initHostDomain() {
-    const isFile = window.location.protocol === 'file:';
-    if (isFile) {
+  // Detect Hostname & Parents
+  function initHost() {
+    if (window.location.protocol === 'file:') {
       fileAlert.style.display = 'block';
     }
-    const currentHost = window.location.hostname || 'localhost';
-    parentInput.value = currentHost;
+    const host = window.location.hostname || 'localhost';
+    parentInput.value = host;
   }
 
-  // 2. Safely apply the lowest video transcode to reduce bandwidth without stalling
-  function applyLowestQuality() {
-    if (!twitchPlayer || !lowQualityCheckbox.checked) return;
-    try {
-      const qualities = twitchPlayer.getQualities();
-      if (qualities && qualities.length > 0) {
-        // Sort lowest bitrate first
-        const sorted = [...qualities].sort((a, b) => (a.bitrate || 0) - (b.bitrate || 0));
-        const lowest = sorted[0];
-        if (lowest && lowest.group) {
-          twitchPlayer.setQuality(lowest.group);
-          qualityDisplay.textContent = lowest.name || lowest.group;
-        }
-      }
-    } catch (e) {
-      // Stream manifest still loading
-    }
-  }
-
-  // 3. Load and initialize the player
   function loadStream() {
     const channel = channelInput.value.trim().toLowerCase();
-    const parentDomain = parentInput.value.trim() || 'localhost';
+    const parent = parentInput.value.trim() || 'localhost';
 
     if (!channel) {
       channelInput.focus();
       return;
     }
 
-    // Reset UI
-    if (qualityInterval) clearInterval(qualityInterval);
-    playerTarget.innerHTML = '';
-    streamName.textContent = channel;
-    statusText.textContent = 'Connecting...';
-    statusDot.className = 'dot';
-    qualityDisplay.textContent = lowQualityCheckbox.checked ? '160p (Target)' : 'Auto';
+    displayChannel.textContent = channel;
 
-    // Twitch requires an array of parent domains
-    const parentList = [parentDomain];
-    if (parentDomain !== 'localhost') parentList.push('localhost');
-    if (parentDomain !== '127.0.0.1') parentList.push('127.0.0.1');
-
-    const options = {
-      channel: channel,
-      parent: parentList,
-      autoplay: true,
-      muted: false, // unmuted ensures browser media session registers view actively
-      width: '100%',
-      height: '100%'
-    };
-
-    try {
-      twitchPlayer = new Twitch.Player('playerTarget', options);
-
-      twitchPlayer.addEventListener(Twitch.Player.READY, () => {
-        statusText.textContent = 'Player ready';
-        if (lowQualityCheckbox.checked) applyLowestQuality();
-      });
-
-      twitchPlayer.addEventListener(Twitch.Player.PLAYING, () => {
-        statusText.textContent = 'Live & Counting';
-        statusDot.className = 'dot live';
-
-        if (lowQualityCheckbox.checked) {
-          applyLowestQuality();
-          // Verify quality transcode loaded after manifest arrives
-          let count = 0;
-          qualityInterval = setInterval(() => {
-            applyLowestQuality();
-            count++;
-            if (count > 4) clearInterval(qualityInterval);
-          }, 2000);
-        }
-      });
-
-      twitchPlayer.addEventListener(Twitch.Player.OFFLINE, () => {
-        statusText.textContent = 'Stream is Offline';
-        statusDot.className = 'dot';
-        qualityDisplay.textContent = 'Offline';
-      });
-
-      twitchPlayer.addEventListener(Twitch.Player.PAUSE, () => {
-        statusText.textContent = 'Paused';
-        statusDot.className = 'dot';
-      });
-
-    } catch (err) {
-      statusText.textContent = 'Error loading Twitch embed';
-      console.error(err);
+    // Construct valid multi-parent embed URL
+    // autoplay=true & muted=true ensures the browser never blocks or aborts playback
+    let embedUrl = `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&autoplay=true&muted=true&parent=${encodeURIComponent(parent)}`;
+    
+    if (parent !== 'localhost') {
+      embedUrl += `&parent=localhost`;
     }
+    if (parent !== '127.0.0.1') {
+      embedUrl += `&parent=127.0.0.1`;
+    }
+
+    twitchFrame.src = embedUrl;
   }
 
   // Event Listeners
@@ -390,19 +292,13 @@
   channelInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') loadStream();
   });
-
-  lowQualityCheckbox.addEventListener('change', () => {
-    if (lowQualityCheckbox.checked) {
-      applyLowestQuality();
-    } else if (twitchPlayer) {
-      twitchPlayer.setQuality('auto');
-      qualityDisplay.textContent = 'Auto';
-    }
+  parentInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loadStream();
   });
 
-  // Start with VictoriaVee or default
-  initHostDomain();
-  channelInput.value = 'victoriavee';
+  // Start with 8bitkoi
+  initHost();
+  channelInput.value = '8bitkoi';
   loadStream();
 </script>
 
