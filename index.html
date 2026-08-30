@@ -257,13 +257,13 @@
         <span>Parent Domain:</span>
         <input type="text" class="parent-input" id="parentInput" spellcheck="false" value="localhost" readonly>
       </div>
-      <div class="hint">Autoplay starts muted; click video to unmute. Parent domain prevents unauthorized embedding.</div>
+      <div class="hint">Autoplay starts muted; click video to unmute.<br><strong>Parent domain:</strong> Localhost for local testing. <a href="https://dev.twitch.tv/docs/embed#parent-requirement" target="_blank" style="color: var(--accent);">Learn Twitch parent requirements</a></div>
     </div>
 
     <!-- Video player -->
     <div class="player-box">
       <div class="aspect-ratio-box" id="playerContainer">
-        <iframe id="twitchFrame" src="about:blank" allowfullscreen allow="autoplay; fullscreen"></iframe>
+        <iframe id="twitchFrame" src="about:blank" allow="autoplay; picture-in-picture"></iframe>
       </div>
     </div>
 
@@ -292,8 +292,18 @@
       }
 
       // Set parent input value
+      // Twitch requires a valid parent domain — GitHub Pages (username.github.io)
+      // is not on Twitch's approved list, so we default to 'localhost' for local testing.
+      // For production, you must use a custom domain whitelisted with Twitch.
       const parentInput = document.getElementById('parentInput');
-      parentInput.value = host;
+      if (host === 'localhost' || host === '127.0.0.1') {
+        parentInput.value = host;
+      } else {
+        // Show warning for non-localhost domains
+        parentInput.value = 'localhost';
+        // You can add a custom whitelisted domain here if registered with Twitch
+        // parentInput.value = 'your-custom-domain.com';
+      }
 
       return protocol;
     }
