@@ -3,375 +3,405 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Twitch Stream</title>
+<title>Twitch Stream Viewer</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
 <style>
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background: #0e0e10;
     color: #efeff1;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow-x: hidden;
-  }
-
-  .bg-glow {
-    position: fixed;
-    top: -40%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 800px;
-    height: 800px;
-    background: radial-gradient(circle, rgba(145,70,255,0.08) 0%, transparent 70%);
-    pointer-events: none;
-    z-index: 0;
+    padding: 20px 16px;
   }
 
   .container {
-    position: relative;
-    z-index: 1;
     width: 100%;
-    max-width: 1200px;
-    padding: 24px 20px;
+    max-width: 1100px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 20px;
+    gap: 14px;
   }
 
-  .top-bar {
-    width: 100%;
+  /* Top Header Controls */
+  .header-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
+    background: #18181b;
+    border: 1px solid #272730;
+    padding: 12px 16px;
+    border-radius: 10px;
   }
 
   .logo {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 18px;
+    gap: 8px;
+    font-size: 16px;
     font-weight: 600;
-    letter-spacing: -0.3px;
     color: #efeff1;
+    user-select: none;
   }
-
-  .logo svg { flex-shrink: 0; }
 
   .controls {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  .input-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  .input-wrap input {
-    background: #1f1f23;
-    border: 1px solid #2d2d35;
-    border-radius: 8px;
+  input[type="text"] {
+    background: #0e0e10;
+    border: 1px solid #32323d;
+    border-radius: 6px;
     color: #efeff1;
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    padding: 8px 14px;
-    width: 180px;
+    font-family: inherit;
+    font-size: 13px;
+    padding: 7px 12px;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition: border-color 0.15s ease;
   }
 
-  .input-wrap input:focus {
+  input[type="text"]:focus {
     border-color: #9146ff;
-    box-shadow: 0 0 0 3px rgba(145,70,255,0.15);
   }
 
-  .input-wrap input::placeholder { color: #53535f; }
+  .channel-input { width: 170px; }
+  .parent-input { width: 140px; }
 
   .btn {
     background: #9146ff;
     color: #fff;
     border: none;
-    border-radius: 8px;
-    padding: 8px 18px;
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
+    transition: background 0.15s ease;
     white-space: nowrap;
   }
 
-  .btn:hover { background: #7c2dff; }
-  .btn:active { transform: scale(0.97); }
+  .btn:hover { background: #772ce8; }
+  .btn:active { transform: scale(0.98); }
 
-  .player-wrapper {
-    width: 100%;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #000;
-    box-shadow: 0 4px 40px rgba(0,0,0,0.5), 0 0 80px rgba(145,70,255,0.04);
-    border: 1px solid #1f1f23;
-    position: relative;
-  }
-
-  .player-aspect {
-    width: 100%;
-    position: relative;
-    padding-top: 56.25%;
-  }
-
-  .player-aspect > div,
-  .player-aspect iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: none;
-  }
-
-  .status-bar {
-    width: 100%;
+  /* Settings row */
+  .options-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    font-size: 12px;
+    color: #adadb8;
     padding: 0 4px;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .channel-info {
+  .option-group {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
-  .live-dot {
+  .checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checkbox-label input {
+    accent-color: #9146ff;
+    cursor: pointer;
+  }
+
+  /* Player Area */
+  .player-box {
+    width: 100%;
+    min-height: 300px;
+    background: #000;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #272730;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  .aspect-ratio-box {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%; /* 16:9 Aspect Ratio */
+  }
+
+  .aspect-ratio-box > div,
+  .aspect-ratio-box iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100% !important;
+    height: 100% !important;
+    border: none;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: #18181b;
+    border: 1px solid #272730;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #adadb8;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot {
     width: 8px;
     height: 8px;
-    background: #eb0400;
     border-radius: 50%;
-    animation: pulse 2s ease-in-out infinite;
+    background: #53535f;
   }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(235,4,0,0.4); }
-    50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(235,4,0,0); }
-  }
-
-  .channel-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #adadb8;
-  }
-
-  .channel-name span { color: #efeff1; }
-
-  .hint {
-    font-size: 12px;
-    color: #53535f;
-  }
-
-  .parent-input {
-    background: #1f1f23;
-    border: 1px solid #2d2d35;
-    border-radius: 8px;
-    color: #efeff1;
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    padding: 8px 12px;
-    width: 160px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-
-  .parent-input:focus {
-    border-color: #9146ff;
-    box-shadow: 0 0 0 3px rgba(145,70,255,0.15);
-  }
-
-  .parent-input::placeholder { color: #53535f; }
-
-  .settings-row {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .settings-label {
-    font-size: 12px;
-    color: #53535f;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-weight: 600;
+  .dot.live {
+    background: #eb0400;
+    box-shadow: 0 0 6px rgba(235, 4, 0, 0.6);
   }
 
   .quality-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: #1f1f23;
-    border: 1px solid #2d2d35;
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 12px;
-    color: #adadb8;
+    background: #272730;
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: #10b981;
     font-weight: 600;
   }
 
-  .quality-badge .q-dot {
-    width: 6px;
-    height: 6px;
-    background: #00c853;
-    border-radius: 50%;
+  .alert {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    color: #fbbf24;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    display: none;
   }
 
   @media (max-width: 600px) {
-    .container { padding: 16px 12px; gap: 14px; }
-    .input-wrap input { width: 140px; }
-    .logo { font-size: 16px; }
-    .top-bar { gap: 10px; }
+    .header-bar { flex-direction: column; align-items: stretch; }
+    .controls { justify-content: stretch; }
+    .channel-input, .parent-input { flex: 1; width: auto; }
   }
 </style>
 </head>
 <body>
 
-<div class="bg-glow"></div>
-
 <div class="container">
-  <div class="top-bar">
+  <!-- Localhost Warning if opened as a raw local file -->
+  <div class="alert" id="fileAlert">
+    ⚠️ <strong>Notice:</strong> You opened this directly as a local file (<code>file://</code>). Twitch embeds require a web server to count views. Run this page through <strong>localhost</strong> (e.g. VS Code Live Server or <code>npx serve</code>).
+  </div>
+
+  <!-- Header -->
+  <div class="header-bar">
     <div class="logo">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M4 2L2 6.5V20.5L6.5 23H10.5L13 20.5H16.5L22 15V2H4ZM20 14L16 18H12L9.5 20.5V18H6V4H20V14Z" fill="#9146ff"/>
-        <path d="M11 7H9V13H11V7ZM16 7H14V13H16V7Z" fill="#9146ff"/>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#9146ff">
+        <path d="M4 2L2 6.5V20.5L6.5 23H10.5L13 20.5H16.5L22 15V2H4ZM20 14L16 18H12L9.5 20.5V18H6V4H20V14Z"/>
+        <path d="M11 7H9V13H11V7ZM16 7H14V13H16V7Z"/>
       </svg>
-      Stream Viewer
+      Twitch Viewer
     </div>
+
     <div class="controls">
-      <div class="input-wrap">
-        <input type="text" id="channelInput" placeholder="Channel name" spellcheck="false" autocomplete="off">
-      </div>
-      <button class="btn" id="goBtn">Go Live</button>
+      <input type="text" class="channel-input" id="channelInput" placeholder="Channel name" spellcheck="false" autocomplete="off">
+      <button class="btn" id="watchBtn">Watch Stream</button>
     </div>
   </div>
 
-  <div class="settings-row">
-    <span class="settings-label">Parent domain:</span>
-    <input type="text" class="parent-input" id="parentInput" placeholder="e.g. localhost" spellcheck="false" autocomplete="off">
-    <div class="quality-badge" id="qualityBadge" style="display:none;">
-      <div class="q-dot"></div>
-      <span id="qualityLabel">—</span>
+  <!-- Options -->
+  <div class="options-row">
+    <div class="option-group">
+      <label class="checkbox-label">
+        <input type="checkbox" id="lowQualityCheckbox" checked>
+        <span>Bandwidth Saver (160p / Lowest)</span>
+      </label>
+    </div>
+
+    <div class="option-group">
+      <span>Parent Domain:</span>
+      <input type="text" class="parent-input" id="parentInput" spellcheck="false">
     </div>
   </div>
 
-  <div class="player-wrapper">
-    <div class="player-aspect" id="playerContainer"></div>
+  <!-- Video Player Box -->
+  <div class="player-box">
+    <div class="aspect-ratio-box" id="playerTarget"></div>
   </div>
 
+  <!-- Status Bar -->
   <div class="status-bar">
-    <div class="channel-info">
-      <div class="live-dot"></div>
-      <div class="channel-name">Watching: <span id="displayChannel">—</span></div>
+    <div class="status-left">
+      <div class="dot" id="statusDot"></div>
+      <div>Watching: <strong id="streamName" style="color: #efeff1;">—</strong></div>
     </div>
-    <div class="hint">Auto-sets lowest quality to save bandwidth</div>
+    <div id="statusText">Ready</div>
+    <div class="quality-badge" id="qualityDisplay">Auto</div>
   </div>
 </div>
 
+<!-- Official Twitch JS SDK -->
 <script src="https://player.twitch.tv/js/embed/v1.js"></script>
 <script>
   const channelInput = document.getElementById('channelInput');
   const parentInput = document.getElementById('parentInput');
-  const goBtn = document.getElementById('goBtn');
-  const displayChannel = document.getElementById('displayChannel');
-  const playerContainer = document.getElementById('playerContainer');
-  const qualityBadge = document.getElementById('qualityBadge');
-  const qualityLabel = document.getElementById('qualityLabel');
-
-  const detectedParent = window.location.hostname || 'localhost';
-  parentInput.value = detectedParent;
+  const watchBtn = document.getElementById('watchBtn');
+  const lowQualityCheckbox = document.getElementById('lowQualityCheckbox');
+  const playerTarget = document.getElementById('playerTarget');
+  const streamName = document.getElementById('streamName');
+  const statusDot = document.getElementById('statusDot');
+  const statusText = document.getElementById('statusText');
+  const qualityDisplay = document.getElementById('qualityDisplay');
+  const fileAlert = document.getElementById('fileAlert');
 
   let twitchPlayer = null;
-  let qualityCheckInterval = null;
+  let qualityInterval = null;
 
-  function setLowestQuality() {
-    if (!twitchPlayer) return;
+  // 1. Detect environment and host domain
+  function initHostDomain() {
+    const isFile = window.location.protocol === 'file:';
+    if (isFile) {
+      fileAlert.style.display = 'block';
+    }
+    const currentHost = window.location.hostname || 'localhost';
+    parentInput.value = currentHost;
+  }
+
+  // 2. Safely apply the lowest video transcode to reduce bandwidth without stalling
+  function applyLowestQuality() {
+    if (!twitchPlayer || !lowQualityCheckbox.checked) return;
     try {
       const qualities = twitchPlayer.getQualities();
       if (qualities && qualities.length > 0) {
-        // Sort by bitrate ascending to find lowest
+        // Sort lowest bitrate first
         const sorted = [...qualities].sort((a, b) => (a.bitrate || 0) - (b.bitrate || 0));
         const lowest = sorted[0];
-        twitchPlayer.setQuality(lowest.group || lowest.name);
-        qualityBadge.style.display = 'inline-flex';
-        qualityLabel.textContent = lowest.name || lowest.group || 'Lowest';
+        if (lowest && lowest.group) {
+          twitchPlayer.setQuality(lowest.group);
+          qualityDisplay.textContent = lowest.name || lowest.group;
+        }
       }
     } catch (e) {
-      // Player not ready yet
+      // Stream manifest still loading
     }
   }
 
+  // 3. Load and initialize the player
   function loadStream() {
     const channel = channelInput.value.trim().toLowerCase();
-    const parent = parentInput.value.trim() || 'localhost';
+    const parentDomain = parentInput.value.trim() || 'localhost';
+
     if (!channel) {
       channelInput.focus();
       return;
     }
 
-    // Clear previous player
-    playerContainer.innerHTML = '';
-    if (qualityCheckInterval) clearInterval(qualityCheckInterval);
-    qualityBadge.style.display = 'none';
+    // Reset UI
+    if (qualityInterval) clearInterval(qualityInterval);
+    playerTarget.innerHTML = '';
+    streamName.textContent = channel;
+    statusText.textContent = 'Connecting...';
+    statusDot.className = 'dot';
+    qualityDisplay.textContent = lowQualityCheckbox.checked ? '160p (Target)' : 'Auto';
 
-    // Create new Twitch player via API
+    // Twitch requires an array of parent domains
+    const parentList = [parentDomain];
+    if (parentDomain !== 'localhost') parentList.push('localhost');
+    if (parentDomain !== '127.0.0.1') parentList.push('127.0.0.1');
+
     const options = {
       channel: channel,
-      parent: [parent],
+      parent: parentList,
       autoplay: true,
+      muted: false, // unmuted ensures browser media session registers view actively
       width: '100%',
       height: '100%'
     };
 
-    twitchPlayer = new Twitch.Player('playerContainer', options);
+    try {
+      twitchPlayer = new Twitch.Player('playerTarget', options);
 
-    twitchPlayer.addEventListener(Twitch.Player.READY, () => {
-      // Try immediately
-      setLowestQuality();
-    });
+      twitchPlayer.addEventListener(Twitch.Player.READY, () => {
+        statusText.textContent = 'Player ready';
+        if (lowQualityCheckbox.checked) applyLowestQuality();
+      });
 
-    twitchPlayer.addEventListener(Twitch.Player.PLAYING, () => {
-      // Try again when playing starts
-      setLowestQuality();
-      // Keep checking for a few seconds as qualities may load async
-      let attempts = 0;
-      qualityCheckInterval = setInterval(() => {
-        setLowestQuality();
-        attempts++;
-        if (attempts >= 5) clearInterval(qualityCheckInterval);
-      }, 1500);
-    });
+      twitchPlayer.addEventListener(Twitch.Player.PLAYING, () => {
+        statusText.textContent = 'Live & Counting';
+        statusDot.className = 'dot live';
 
-    displayChannel.textContent = channel;
+        if (lowQualityCheckbox.checked) {
+          applyLowestQuality();
+          // Verify quality transcode loaded after manifest arrives
+          let count = 0;
+          qualityInterval = setInterval(() => {
+            applyLowestQuality();
+            count++;
+            if (count > 4) clearInterval(qualityInterval);
+          }, 2000);
+        }
+      });
+
+      twitchPlayer.addEventListener(Twitch.Player.OFFLINE, () => {
+        statusText.textContent = 'Stream is Offline';
+        statusDot.className = 'dot';
+        qualityDisplay.textContent = 'Offline';
+      });
+
+      twitchPlayer.addEventListener(Twitch.Player.PAUSE, () => {
+        statusText.textContent = 'Paused';
+        statusDot.className = 'dot';
+      });
+
+    } catch (err) {
+      statusText.textContent = 'Error loading Twitch embed';
+      console.error(err);
+    }
   }
 
-  goBtn.addEventListener('click', loadStream);
+  // Event Listeners
+  watchBtn.addEventListener('click', loadStream);
   channelInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') loadStream();
   });
 
-  // Load default channel
+  lowQualityCheckbox.addEventListener('change', () => {
+    if (lowQualityCheckbox.checked) {
+      applyLowestQuality();
+    } else if (twitchPlayer) {
+      twitchPlayer.setQuality('auto');
+      qualityDisplay.textContent = 'Auto';
+    }
+  });
+
+  // Start with VictoriaVee or default
+  initHostDomain();
   channelInput.value = 'victoriavee';
   loadStream();
 </script>
