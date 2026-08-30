@@ -1,306 +1,362 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Twitch Stream Viewer</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
-<style>
-  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twitch Stream — Embedded Viewer</title>
 
-  body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: #0e0e10;
-    color: #efeff1;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 24px 16px;
-  }
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 
-  .container {
-    width: 100%;
-    max-width: 1000px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
+  <style>
+    :root {
+      --bg: #0e0e10;
+      --fg: #efeff1;
+      --muted: #adadb8;
+      --accent: #9146ff;
+      --card: #18181b;
+      --border: #272730;
+      --error: #eb0400;
+    }
 
-  /* Header Controls */
-  .header-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: #18181b;
-    border: 1px solid #272730;
-    padding: 12px 16px;
-    border-radius: 10px;
-  }
+    *,
+    *::before,
+    *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-  .logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 16px;
-    font-weight: 700;
-    color: #efeff1;
-  }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
 
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
-  input[type="text"] {
-    background: #0e0e10;
-    border: 1px solid #32323d;
-    border-radius: 6px;
-    color: #efeff1;
-    font-family: inherit;
-    font-size: 13px;
-    padding: 8px 12px;
-    outline: none;
-    transition: border-color 0.15s ease;
-  }
+    /* Header */
+    .header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 10px;
+    }
 
-  input[type="text"]:focus {
-    border-color: #9146ff;
-  }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--fg);
+    }
 
-  .channel-input { width: 180px; }
-  .parent-input { width: 140px; }
+    .logo svg {
+      width: 20px;
+      height: 20px;
+    }
 
-  .btn {
-    background: #9146ff;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s ease;
-    white-space: nowrap;
-  }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-  .btn:hover { background: #772ce8; }
-  .btn:active { transform: scale(0.98); }
+    input[type="text"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
 
-  /* Parent Domain Row */
-  .settings-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    color: #adadb8;
-    padding: 0 4px;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
 
-  .settings-group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+    .channel-input { width: 180px; }
+    .parent-input { width: 140px; }
 
-  /* Video Player Container */
-  .player-box {
-    width: 100%;
-    min-height: 360px;
-    background: #000;
-    border-radius: 10px;
-    overflow: hidden;
-    border: 1px solid #272730;
-    box-shadow: 0 6px 30px rgba(0,0,0,0.6);
-    position: relative;
-  }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
 
-  .aspect-ratio-box {
-    position: relative;
-    width: 100%;
-    padding-top: 56.25%; /* 16:9 Aspect Ratio */
-  }
+    .btn:hover { background: #772ce8; }
+    .btn:active { transform: scale(0.98); }
 
-  .aspect-ratio-box iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100% !important;
-    height: 100% !important;
-    border: none;
-  }
+    /* Settings row */
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 0 4px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-  /* Status Bar */
-  .status-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    background: #18181b;
-    border: 1px solid #272730;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #adadb8;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+    .settings-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-  .status-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
 
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #eb0400;
-    box-shadow: 0 0 6px rgba(235, 4, 0, 0.6);
-    animation: pulse 2s infinite;
-  }
+    /* Player box */
+    .player-box {
+      width: 100%;
+      min-height: 360px;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 6px 30px rgba(0,0,0,0.6);
+      position: relative;
+    }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
+    .aspect-ratio-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 */
+    }
 
-  .hint {
-    font-size: 12px;
-    color: #848494;
-  }
+    .aspect-ratio-box iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100% !important;
+      height: 100% !important;
+      border: none;
+    }
 
-  .file-alert {
-    background: rgba(235, 4, 0, 0.1);
-    border: 1px solid rgba(235, 4, 0, 0.3);
-    color: #ff7575;
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    display: none;
-  }
+    /* Status bar */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
 
-  @media (max-width: 600px) {
-    .header-bar { flex-direction: column; align-items: stretch; }
-    .controls { justify-content: stretch; }
-    .channel-input, .parent-input { flex: 1; width: auto; }
-  }
-</style>
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--error);
+      box-shadow: 0 0 6px rgba(235, 4, 0, 0.6);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .status-text {
+      font-feature-settings: 'tnum';
+    }
+
+    .file-alert {
+      background: rgba(235, 4, 0, 0.1);
+      border: 1px solid rgba(235, 4, 0, 0.3);
+      color: var(--error);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+      align-self: stretch;
+      margin: -14px 0 14px 0;
+    }
+
+    .file-alert.visible { display: block; }
+
+    @media (max-width: 600px) {
+      .header-bar { flex-direction: column; align-items: stretch; }
+      .controls { justify-content: stretch; }
+      .channel-input, .parent-input { flex: 1; width: auto; }
+      .status-bar { flex-direction: column; align-items: flex-start; gap: 4px; }
+    }
+  </style>
 </head>
+
 <body>
-
-<div class="container">
-  <!-- Alert if opened via file:// instead of http:// -->
+  <!-- File protocol alert -->
   <div class="file-alert" id="fileAlert">
-    ⚠️ <strong>Twitch Restriction:</strong> You opened this directly as a local file (<code>file://</code>). Twitch requires a web server to embed and count views. Run this with <strong>Live Server</strong> in VS Code, or via <code>http://localhost</code>.
+    ⚠️ <strong>Twitch Restriction:</strong> Twitch requires a web server (HTTP/HTTPS) to embed and count views. For local testing, run with <strong>Live Server</strong> in VS Code, or open via <code>http://localhost</code>.
   </div>
 
-  <!-- Header -->
-  <div class="header-bar">
-    <div class="logo">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="#9146ff">
-        <path d="M4 2L2 6.5V20.5L6.5 23H10.5L13 20.5H16.5L22 15V2H4ZM20 14L16 18H12L9.5 20.5V18H6V4H20V14Z"/>
-        <path d="M11 7H9V13H11V7ZM16 7H14V13H16V7Z"/>
-      </svg>
-      Twitch Viewer
+  <div class="container">
+    <!-- Header -->
+    <div class="header-bar">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="var(--accent)">
+          <path d="M4 2L2 6.5V20.5L6.5 23H10.5L13 20.5H16.5L22 15V2H4ZM20 14L16 18H12L9.5 20.5V18H6V4H20V14Z"/>
+          <path d="M11 7H9V13H11V7ZM16 7H14V13H16V7Z"/>
+        </svg>
+        Twitch Viewer
+      </div>
+
+      <div class="controls">
+        <input type="text" class="channel-input" id="channelInput" placeholder="Channel name" spellcheck="false" autocomplete="off">
+        <button class="btn" id="watchBtn">Watch Stream</button>
+      </div>
     </div>
 
-    <div class="controls">
-      <input type="text" class="channel-input" id="channelInput" placeholder="Channel name" spellcheck="false" autocomplete="off">
-      <button class="btn" id="watchBtn">Watch Stream</button>
+    <!-- Settings -->
+    <div class="settings-row">
+      <div class="settings-group">
+        <span>Parent Domain:</span>
+        <input type="text" class="parent-input" id="parentInput" spellcheck="false" value="localhost" readonly>
+      </div>
+      <div class="hint">Autoplay starts muted; click video to unmute. Parent domain prevents unauthorized embedding.</div>
+    </div>
+
+    <!-- Video player -->
+    <div class="player-box">
+      <div class="aspect-ratio-box" id="playerContainer">
+        <iframe id="twitchFrame" src="about:blank" allowfullscreen allow="autoplay; fullscreen"></iframe>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <div class="status-left">
+        <div class="dot"></div>
+        <div>Watching: <strong id="displayChannel" class="status-text">—</strong></div>
+      </div>
+      <div>Live Stream Connected</div>
     </div>
   </div>
 
-  <!-- Settings Row -->
-  <div class="settings-row">
-    <div class="settings-group">
-      <span>Parent Domain:</span>
-      <input type="text" class="parent-input" id="parentInput" spellcheck="false">
-    </div>
-    <div class="hint">Autoplay starts muted to comply with browser policies (click video to unmute)</div>
-  </div>
+  <script>
+    // ── Initialise host detection ──────────────────────────────────────
+    function initHost() {
+      const protocol = window.location.protocol;
+      const host = window.location.hostname || 'localhost';
 
-  <!-- Video Box -->
-  <div class="player-box">
-    <div class="aspect-ratio-box" id="playerContainer">
-      <iframe id="twitchFrame" src="about:blank" allowfullscreen allow="autoplay; fullscreen"></iframe>
-    </div>
-  </div>
+      // Show alert only on file:// origins
+      const fileAlert = document.getElementById('fileAlert');
+      if (protocol === 'file:') {
+        fileAlert.classList.add('visible');
+      } else {
+        fileAlert.classList.remove('visible');
+      }
 
-  <!-- Status Bar -->
-  <div class="status-bar">
-    <div class="status-left">
-      <div class="dot"></div>
-      <div>Watching: <strong id="displayChannel" style="color: #efeff1;">—</strong></div>
-    </div>
-    <div>Live Stream Connected</div>
-  </div>
-</div>
+      // Set parent input value
+      const parentInput = document.getElementById('parentInput');
+      parentInput.value = host;
 
-<script>
-  const channelInput = document.getElementById('channelInput');
-  const parentInput = document.getElementById('parentInput');
-  const watchBtn = document.getElementById('watchBtn');
-  const displayChannel = document.getElementById('displayChannel');
-  const twitchFrame = document.getElementById('twitchFrame');
-  const fileAlert = document.getElementById('fileAlert');
-
-  // Detect Hostname & Parents
-  function initHost() {
-    if (window.location.protocol === 'file:') {
-      fileAlert.style.display = 'block';
-    }
-    const host = window.location.hostname || 'localhost';
-    parentInput.value = host;
-  }
-
-  function loadStream() {
-    const channel = channelInput.value.trim().toLowerCase();
-    const parent = parentInput.value.trim() || 'localhost';
-
-    if (!channel) {
-      channelInput.focus();
-      return;
+      return protocol;
     }
 
-    displayChannel.textContent = channel;
+    // ── Load the Twitch embed ─────────────────────────────────────────
+    function loadStream() {
+      const channelInput = document.getElementById('channelInput');
+      const parentInput = document.getElementById('parentInput');
+      const displayChannel = document.getElementById('displayChannel');
+      const twitchFrame = document.getElementById('twitchFrame');
 
-    // Construct valid multi-parent embed URL
-    // autoplay=true & muted=true ensures the browser never blocks or aborts playback
-    let embedUrl = `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&autoplay=true&muted=true&parent=${encodeURIComponent(parent)}`;
-    
-    if (parent !== 'localhost') {
-      embedUrl += `&parent=localhost`;
+      const channel = channelInput.value.trim().toLowerCase();
+      const parent = parentInput.value.trim() || 'localhost';
+
+      if (!channel) {
+        channelInput.focus();
+        return;
+      }
+
+      // Display the channel name
+      displayChannel.textContent = channel;
+
+      // Build the embed URL
+      // - channel: the Twitch channel name
+      // - autoplay=true & muted=true: browser won't block playback
+      // - parent: Twitch-approved domain prevents embedding hijacking
+      //   Twitch filters views that come from invalid/missing parent origins
+      const embedUrl = new URL('https://player.twitch.tv');
+      embedUrl.searchParams.set('channel', channel);
+      embedUrl.searchParams.set('autoplay', 'true');
+      embedUrl.searchParams.set('muted', 'true');
+      embedUrl.searchParams.set('parent', encodeURIComponent(parent));
+
+      // If parent is not localhost, also add localhost as fallback
+      if (parent !== 'localhost') {
+        embedUrl.searchParams.set('parent', `${parent},localhost`);
+      }
+      if (parent !== '127.0.0.1') {
+        embedUrl.searchParams.set('parent', `${parent},127.0.0.1`);
+      }
+
+      twitchFrame.src = embedUrl.toString();
     }
-    if (parent !== '127.0.0.1') {
-      embedUrl += `&parent=127.0.0.1`;
-    }
 
-    twitchFrame.src = embedUrl;
-  }
+    // ── Event listeners ───────────────────────────────────────────────
+    const watchBtn = document.getElementById('watchBtn');
+    const channelInput = document.getElementById('channelInput');
+    const parentInput = document.getElementById('parentInput');
 
-  // Event Listeners
-  watchBtn.addEventListener('click', loadStream);
-  channelInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') loadStream();
-  });
-  parentInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') loadStream();
-  });
+    watchBtn.addEventListener('click', loadStream);
+    channelInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadStream();
+    });
+    parentInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadStream();
+    });
 
-  // Start with 8bitkoi
-  initHost();
-  channelInput.value = '8bitkoi';
-  loadStream();
-</script>
+    // ── Initialise on page load ───────────────────────────────────────
+    const protocol = initHost();
 
+    // Start with a default channel
+    channelInput.value = '8bitkoi';
+    loadStream();
+  </script>
 </body>
 </html>
