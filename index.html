@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Twitch Stream</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-400-normal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/fontsource/fonts/inter@latest/latin-600-normal.css">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0e0e10;
+    color: #efeff1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  .bg-glow {
+    position: fixed;
+    top: -40%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(145,70,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1200px;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .top-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: #efeff1;
+  }
+
+  .logo svg { flex-shrink: 0; }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap input {
+    background: #1f1f23;
+    border: 1px solid #2d2d35;
+    border-radius: 8px;
+    color: #efeff1;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 8px 14px;
+    width: 180px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .input-wrap input:focus {
+    border-color: #9146ff;
+    box-shadow: 0 0 0 3px rgba(145,70,255,0.15);
+  }
+
+  .input-wrap input::placeholder { color: #53535f; }
+
+  .btn {
+    background: #9146ff;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: #7c2dff; }
+  .btn:active { transform: scale(0.97); }
+
+  .player-wrapper {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.5), 0 0 80px rgba(145,70,255,0.04);
+    border: 1px solid #1f1f23;
+    position: relative;
+  }
+
+  .player-aspect {
+    width: 100%;
+    position: relative;
+    padding-top: 56.25%;
+  }
+
+  .player-aspect iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  .status-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .channel-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    background: #eb0400;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(235,4,0,0.4); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(235,4,0,0); }
+  }
+
+  .channel-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #adadb8;
+  }
+
+  .channel-name span { color: #efeff1; }
+
+  .hint {
+    font-size: 12px;
+    color: #53535f;
+  }
+
+  .parent-input {
+    background: #1f1f23;
+    border: 1px solid #2d2d35;
+    border-radius: 8px;
+    color: #efeff1;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 8px 12px;
+    width: 160px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .parent-input:focus {
+    border-color: #9146ff;
+    box-shadow: 0 0 0 3px rgba(145,70,255,0.15);
+  }
+
+  .parent-input::placeholder { color: #53535f; }
+
+  .settings-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .settings-label {
+    font-size: 12px;
+    color: #53535f;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 600px) {
+    .container { padding: 16px 12px; gap: 14px; }
+    .input-wrap input { width: 140px; }
+    .logo { font-size: 16px; }
+    .top-bar { gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="container">
+  <div class="top-bar">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M4 2L2 6.5V20.5L6.5 23H10.5L13 20.5H16.5L22 15V2H4ZM20 14L16 18H12L9.5 20.5V18H6V4H20V14Z" fill="#9146ff"/>
+        <path d="M11 7H9V13H11V7ZM16 7H14V13H16V7Z" fill="#9146ff"/>
+      </svg>
+      Stream Viewer
+    </div>
+    <div class="controls">
+      <div class="input-wrap">
+        <input type="text" id="channelInput" placeholder="Channel name" spellcheck="false" autocomplete="off">
+      </div>
+      <button class="btn" id="goBtn">Go Live</button>
+    </div>
+  </div>
+
+  <div class="settings-row">
+    <span class="settings-label">Parent domain:</span>
+    <input type="text" class="parent-input" id="parentInput" placeholder="e.g. localhost" spellcheck="false" autocomplete="off">
+  </div>
+
+  <div class="player-wrapper">
+    <div class="player-aspect" id="playerContainer">
+      <iframe id="twitchPlayer" src="" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <div class="channel-info">
+      <div class="live-dot"></div>
+      <div class="channel-name">Watching: <span id="displayChannel">—</span></div>
+    </div>
+    <div class="hint">Enter a Twitch channel name and press Go Live</div>
+  </div>
+</div>
+
+<script>
+  const channelInput = document.getElementById('channelInput');
+  const parentInput = document.getElementById('parentInput');
+  const goBtn = document.getElementById('goBtn');
+  const displayChannel = document.getElementById('displayChannel');
+  const iframe = document.getElementById('twitchPlayer');
+
+  // Auto-detect parent domain
+  const detectedParent = window.location.hostname || 'localhost';
+  parentInput.value = detectedParent;
+
+  function loadStream() {
+    const channel = channelInput.value.trim().toLowerCase();
+    const parent = parentInput.value.trim() || 'localhost';
+    if (!channel) {
+      channelInput.focus();
+      return;
+    }
+    iframe.src = `https://player.twitch.tv/?channel=${encodeURIComponent(channel)}&parent=${encodeURIComponent(parent)}&autoplay=true`;
+    displayChannel.textContent = channel;
+  }
+
+  goBtn.addEventListener('click', loadStream);
+  channelInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') loadStream();
+  });
+
+  // Load default channel
+  channelInput.value = 'cohhcarnival';
+  loadStream();
+</script>
+
+</body>
+</html>
